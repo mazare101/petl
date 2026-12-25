@@ -207,6 +207,8 @@ def teetext(table, source=None, encoding=None, errors='strict', template=None,
     """
     Return a table that writes rows to a text file as they are iterated over.
 
+    Line endings in `template`, `prologue` and `epilogue` are written unchanged.
+
     """
 
     assert template is not None, 'template is required'
@@ -248,7 +250,8 @@ def _iterteetext(table, source, encoding, errors, template, prologue, epilogue):
         # deal with text encoding
         f = io.TextIOWrapper(buf,
                              encoding=encoding,
-                             errors=errors)
+                             errors=errors,
+                             newline='')
 
         # write the data
         try:

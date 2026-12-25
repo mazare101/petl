@@ -48,7 +48,18 @@ def test_teetext_headerless(tmp_path, prologue, epilogue):
                    prologue=prologue, epilogue=epilogue)
     assert list(view) == []
     expected = (prologue or '') + (epilogue or '')
-    assert path.read_bytes() == expected.replace('\n', os.linesep).encode('ascii')
+    assert path.read_bytes() == expected.encode('ascii')
+
+
+@pytest.mark.parametrize('eol', ['\n', '\r\n'])
+def test_teetext_line_endings(tmp_path, eol):
+    path = tmp_path / 'export.txt'
+    view = teetext([('name',), ('Alice',), ('Bob',)], str(path),
+                   encoding='ascii', template='{name}' + eol,
+                   prologue='BEGIN' + eol, epilogue='END' + eol)
+    assert len(list(view)) == 3
+    expected = eol.join(['BEGIN', 'Alice', 'Bob', 'END', ''])
+    assert path.read_bytes() == expected.encode('ascii')
 
 
 def test_teetext_close_before_exhaustion(tmp_path):
